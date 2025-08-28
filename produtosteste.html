@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-comerce</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="pg1">
+        <header>
+            <p id="estilo1">Estilo que entra em campo</p>
+        </header>
+        <div id="f1">
+            <img id="imglogo" src="imgi/Logo Minimalista para Escola de Futebol Branco e Laranja Logo.png" alt="">
+            <div id="f2">
+                <a class="ig1" href="index.html">inicio</a>
+                <a class="amarelo" href="produtosteste.html">produtos</a>
+                <a class="ig1" href="pedidos.html">Pedidos</a>
+                <a class="ig1" href="quemsomos.html">quem somos</a>
+                <a class="ig1" href="contato.html">Contato</a>
+                <a class="ig1" href="cadrasto.html">cadrasto</a>
+                <a href="busca.html"> <img src="mdi-light_magnify.png" alt=""> </a>
+                  <a href="carrinho.html"><img src="Vector.png" alt="Carrinho"></a>
+            </div>
+           
+        </div>
+        
+        <div class="pp8">
+            <div class="batata">
+                <div class="images11">
+                    <!-- cada imagem chama a função ao clicar -->
+                    <img src="imgi/f50-elite-laceless-e-um-dos-tres-modelos-divulgados-pela-adidas-1717556912069_v2_1440x1440 (1).jpg" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/titular-barcelona.webp" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/download.jpg" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/images.jpg" alt="" onclick="trocarImagem(this)">
+                </div>
+                <div class="images11">
+                    <img src="imgi/images (2).jpg" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/camisa-titular-do-psg-2023-2024-nike-1.webp" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/images.jpg" alt="" onclick="trocarImagem(this)">
+                    <img src="imgi/download (1).jpg" alt="" onclick="trocarImagem(this)">
+                </div>
+            </div>
+
+            <main class="produto-page">
+                <div class="produto-container">
+                    <div class="imagem-produto">
+                        <!-- imagem principal que será trocada -->
+                        <img id="imagem-principal" src="imgi/images (2).jpg" alt="Camisa Esportiva" />
+                    </div>
+
+                    <div class="info-produto">
+                        <h1>Camisa Esportiva Oficial</h1>
+                        <p class="preco">R$ 129,90</p>
+                        <p class="descricao">
+                            Camisa feita com tecido respirável, ideal para a prática esportiva. Modelagem
+                            confortável, com estampa exclusiva.
+                        </p>
+
+                        <div class="tamanhos">
+                            <label>Tamanho:</label>
+                            <select>
+                                <option>P</option>
+                                <option>M</option>
+                                <option>G</option>
+                                <option>GG</option>
+                            </select>
+                        </div>
+
+                        <div class="avaliacao">
+                            Avaliação: ★★★★★
+                        </div>
+
+                        <a href="carrinho.html"><button class="botao-comprar">Comprar agora</button></a>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <p>© 2025 Futstyle - Todos os direitos reservados</p>
+        </footer>
+    </div>
+
+    <!-- script para trocar as imagens -->
+    <script>
+        function trocarImagem(imgClicada) {
+            document.getElementById("imagem-principal").src = imgClicada.src;
+        }
+    </script>
+
+    <button class="btn-comprar" onclick="comprarAgora(
+  'Camisa Esportiva Oficial',
+  129.90,
+  'imgi/camisa-selecao-brasil-ii-2223-nike-azul-da-sports-oficial-1.webp'
+)">
+  Comprar agora
+</button>
+
+<script>
+  function comprarAgora(nome, preco, img) {
+    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+    carrinho.push({ nome, preco, qtd: 1, img });
+
+    localStorage.setItem("carrinho", JSON.stringify(carrinho));
+
+    window.location.href = "carrinho.html"; // vai para o carrinho
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="pg1">
+        <header>
+            <p id="estilo1">Estilo que entra em campo</p>
+        </header>
+
+        <div id="f1">
+            <img id="imglogo" src="imgi/Logo Minimalista para Escola de Futebol Branco e Laranja Logo.png" alt="Logo">
+            <div id="f2">
+                <a class="ig1" href="index.html">Início</a>
+                <a class="ig1" href="produtosteste.html">Produtos</a>
+                <a class="ig1" href="pedidos.html">Pedidos</a>
+                <a class="ig1" href="quemsomos.html">Quem Somos</a>
+                <a class="ig1" href="contato.html">Contato</a>
+                <a class="ig1" href="cadrasto.html">Cadastro</a>
+                <a href="busca.html"><img src="mdi-light_magnify.png" alt="Buscar"></a>
+                  <a href="carrinho.html"><img src="Vector.png" alt="Carrinho"></a>
+            </div>
+        </div>
+
+        <!-- Banner Principal -->
+        <section class="hero">
+            <h1>Vista a camisa e entre no jogo!</h1>
+            <p>Produtos de alta qualidade para o seu esporte favorito.</p>
+            <a href="produtosteste.html" class="botao-comprar">Ver Produtos</a>
+        </section>
+
+        <!-- Busca de Produtos -->
+        <section class="busca-section">
+            <h2>Buscar Produtos</h2>
+            <div class="busca-container">
+                <input type="text" id="campo-busca" placeholder="Digite o nome do produto...">
+                <button onclick="buscar()">Buscar</button>
+            </div>
+            <div id="resultados" class="resultados-container"></div>
+        </section>
+
+        <!-- Destaques (mantido apenas uma vez) -->
+        <section class="telinha">
+            <div class="card" onclick="selecionarProduto(this)" data-nome="Camisa Oficial" data-preco="R$ 199,90">
+                <img src="imgi/camisa-selecao-brasil-ii-2223-nike-azul-da-sports-oficial-1.webp" alt="Camisa Oficial">
+                <h3>Camisa Oficial</h3>
+                <p>R$ 199,90</p>
+            </div>
+            <div class="card" onclick="selecionarProduto(this)" data-nome="Chuteira Nike" data-preco="R$ 349,90">
+                <img src="imgi/02417551A11.avif" alt="Chuteira Nike">
+                <h3>Chuteira Nike</h3>
+                <p>R$ 349,90</p>
+            </div>
+            <div class="card" onclick="selecionarProduto(this)" data-nome="Bola de Futebol" data-preco="R$ 99,90">
+                <img src="imgi/bola.jpg" alt="Bola de Futebol">
+                <h3>Bola de Futebol</h3>
+                <p>R$ 99,90</p>
+            </div>
+        </section>
+
+        <!-- Categorias -->
+        <section class="categorias">
+            <h2>Categorias</h2>
+            <div class="grid-categorias">
+                <div class="cat-item">Camisetas</div>
+                <div class="cat-item">Chuteiras</div>
+                <div class="cat-item">Bolas</div>
+                <div class="cat-item">Acessórios</div>
+            </div>
+        </section>
+
+        <!-- Depoimentos -->
+        <section class="depoimentos">
+            <h2>O que nossos clientes dizem</h2>
+            <div class="depoimento">
+                <p>"Qualidade excelente e entrega super rápida!"</p>
+                <span>- João Silva</span>
+            </div>
+            <div class="depoimento">
+                <p>"Os produtos são incríveis, recomendo muito."</p>
+                <span>- Maria Souza</span>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer>
+            <p>&copy; 2025 E-commerce Futebol. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <script>
+        function buscar() {
+            const termo = document.getElementById("campo-busca").value.toLowerCase();
+            const resultados = document.getElementById("resultados");
+            const produtos = [
+                "Camisa Oficial",
+                "Bermuda Esportiva",
+                "Meião",
+                "Chuteira Nike",
+                "Bola de Futebol"
+            ];
+            const encontrados = produtos.filter(produto => produto.toLowerCase().includes(termo));
+            resultados.innerHTML = encontrados.length
+                ? encontrados.map(item => `<p>${item}</p>`).join("")
+                : "<p>Nenhum produto encontrado.</p>";
+        }
+
+        function selecionarProduto(card) {
+            const nome = card.getAttribute("data-nome");
+            const preco = card.getAttribute("data-preco");
+            alert(`Produto selecionado:\n${nome} - ${preco}`);
+        }
+    </script>
+
+    <style>
+        /* Hover para cards */
+        .telinha .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .telinha .card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.5);
+        }
+    </style>
+</body>
+</html>
