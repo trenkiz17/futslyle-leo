@@ -15,3 +15,11 @@ salvar(itens);
 assert.deepEqual(lerItens(), itens);
 salvar([]);
 assert.deepEqual(lerItens(), []);
+
+const { filtrar, produtos } = require('./carrinho.js');
+assert.equal(filtrar('nike BRASIL', '').length, 2);
+assert.equal(filtrar('psg', '')[0].nome, 'Paris Saint-Germain I');
+assert.equal(filtrar('adidas', 'Bolas').length, 1);
+assert.equal(filtrar('azzzz', '').length, 0);
+assert.equal(filtrar('', '', 'maior')[0].tipo, 'Chuteiras');
+assert.equal(produtos[0].nome, 'Brasil II');

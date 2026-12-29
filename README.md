@@ -1,14 +1,24 @@
-# Futstyle · Loja esportiva
+# Fut Style
 
-Protótipo de comércio eletrônico em HTML, CSS e JavaScript. O carrinho persiste no navegador com localStorage. A finalização é simulada e não envia dados de pagamento.
+[Explorar a loja](https://trenkiz17.github.io/futslyle-leo/) · [Ver catálogo](https://trenkiz17.github.io/futslyle-leo/produtosteste.html)
 
-## Como testar
+Projeto escolar de uma loja de futebol desenvolvido em HTML, CSS e JavaScript puro. A compra é simulada, com preços ilustrativos e sem cobrança, envio ou cadastro em servidor.
 
-Na pasta do projeto, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [a página de produto](http://127.0.0.1:8000/produtosteste.html).
+## Experimente
 
-1. Escolha uma imagem e o tamanho M. Adicione a camisa ao carrinho duas vezes.
-2. Confira se há uma linha com duas unidades e total de R$ 259,80.
-3. Adicione a mesma camisa em outro tamanho. Ela deve aparecer em uma linha separada.
-4. Atualize a página, ajuste as quantidades e simule a compra.
+1. Busque **Brasil** e ordene pelo menor preço.
+2. Adicione uma camisa M duas vezes e outra G. O carrinho agrupa as peças por produto e tamanho.
+3. Recarregue a página e altere a quantidade. O total é calculado em centavos.
+4. Simule a compra e consulte **Pedidos**. O histórico guarda até 20 simulações neste navegador.
 
-Os testes de agrupamento, cálculo em centavos e persistência rodam com `node carrinho.test.cjs`.
+## Desenvolvimento
+
+Na raiz do projeto, execute `python -m http.server 8000 --bind 127.0.0.1` e abra [localhost:8000](http://localhost:8000). Use `node carrinho.test.cjs` para testar busca, filtros, ordenação, agrupamento, cálculo e persistência.
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| [loja.js](loja.js) | Navegação, páginas, seleção de tamanho e pedidos |
+| [carrinho.js](carrinho.js) | Catálogo, pesquisa e operações do carrinho |
+| [style.css](style.css) | Layout responsivo e estados dos controles |
+
+Os endereços das páginas originais foram mantidos. O carrinho, o apelido opcional e os pedidos ficam no localStorage. Limpar os dados do site apaga essas informações.

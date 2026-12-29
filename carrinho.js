@@ -35,62 +35,32 @@ function subtotal(item) {
 
 const moeda = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 
-function mostrarCarrinho() {
-  const itens = lerItens();
-  const lista = document.querySelector('#lista');
-  lista.replaceChildren();
-  if (!itens.length) lista.textContent = 'Seu carrinho está vazio.';
-  itens.forEach((item, indice) => {
-    const linha = document.createElement('li');
-    const titulo = document.createElement('strong');
-    titulo.textContent = item.nome + (item.tamanho ? ' · ' + item.tamanho : '');
-    if (typeof item.img === 'string' && /^imgi\/[^/]+$/.test(item.img)) {
-      const foto = document.createElement('img');
-      foto.src = item.img;
-      foto.alt = '';
-      linha.append(foto);
-    }
-    const valor = document.createElement('span');
-    valor.textContent = item.qtd + ' × ' + moeda.format(item.preco) + ' = ' + moeda.format(subtotal(item) / 100);
-    linha.append(titulo, valor);
-    for (const [rotulo, delta] of [['−', -1], ['+', 1], ['Remover', 0]]) {
-      const botao = document.createElement('button');
-      botao.textContent = rotulo;
-      botao.disabled = delta === -1 && item.qtd === 1;
-      botao.setAttribute('aria-label', (delta ? delta > 0 ? 'Aumentar ' : 'Diminuir ' : 'Remover ') + titulo.textContent);
-      botao.onclick = () => {
-        const novos = itens.slice();
-        if (delta) novos[indice] = {...item, qtd: item.qtd + delta};
-        else novos.splice(indice, 1);
-        if (salvar(novos)) mostrarCarrinho();
-      };
-      linha.append(botao);
-    }
-    lista.append(linha);
+const produtos = [
+  { nome: 'Brasil II', marca: 'Nike', tipo: 'Camisas', img: 'imgi/camisa-selecao-brasil-ii-2223-nike-azul-da-sports-oficial-1.webp', preco: 129.9 },
+  { nome: 'Barcelona I', marca: 'Nike', tipo: 'Camisas', img: 'imgi/titular-barcelona.webp', preco: 169.9 },
+  { nome: 'Real Madrid II', marca: 'Adidas', tipo: 'Camisas', img: 'imgi/camisa-reserva-do-real-madrid-2023-2024-adidas-kit-1.webp', preco: 159.9 },
+  { nome: 'Paris Saint-Germain I', marca: 'Nike', tipo: 'Camisas', img: 'imgi/camisa-titular-do-psg-2023-2024-nike-1.webp', preco: 149.9 },
+  { nome: 'F50 Elite Laceless', marca: 'Adidas', tipo: 'Chuteiras', img: 'imgi/f50-elite-laceless-e-um-dos-tres-modelos-divulgados-pela-adidas-1717556912069_v2_1440x1440 (1).jpg', preco: 899.9 },
+  { nome: 'Flamengo I', marca: 'Adidas', tipo: 'Camisas', img: 'imgi/images.jpg', preco: 139.9 },
+  { nome: 'Al Rihla', marca: 'Adidas', tipo: 'Bolas', img: 'imgi/bola.jpg', preco: 119.9 },
+  { nome: 'Brasil Treino', marca: 'Nike', tipo: 'Camisas', img: 'imgi/download (1).jpg', preco: 99.9 },
+];
+
+function normalizar(texto) {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function filtrar(termo, tipo, ordem) {
+  const termos = normalizar(termo).split(/\s+/);
+  const lista = produtos.filter(p => {
+    const descricao = normalizar([p.tipo, p.marca, p.nome, p.nome.startsWith('Paris') ? 'PSG' : ''].join(' '));
+    return (!tipo || p.tipo === tipo) && termos.every(t => descricao.includes(t));
   });
-  document.querySelector('#total').textContent = moeda.format(itens.reduce((s, i) => s + subtotal(i), 0) / 100);
-  document.querySelector('#finalizar').disabled = !itens.length;
+  if (ordem === 'menor') lista.sort((a,b) => a.preco - b.preco);
+  if (ordem === 'maior') lista.sort((a,b) => b.preco - a.preco);
+  return lista;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { adicionar, subtotal, lerItens, salvar };
-} else if (document.querySelector('#comprar')) {
-  document.querySelector('#comprar').onclick = () => {
-    const itens = lerItens();
-    adicionar(itens, {
-      nome: 'Camisa Esportiva Oficial', preco: 129.90,
-      tamanho: document.querySelector('#tamanho').value,
-      img: document.querySelector('#imagem-principal').getAttribute('src')
-    });
-    if (salvar(itens)) location.href = 'carrinho.html';
-  };
-} else {
-  window.addEventListener('pageshow', mostrarCarrinho);
-  window.addEventListener('storage', mostrarCarrinho);
-  document.querySelector('#finalizar').onclick = () => {
-    if (salvar([])) {
-      mostrarCarrinho();
-      document.querySelector('#mensagem').textContent = 'Simulação concluída. Nenhum pagamento foi realizado.';
-    }
-  };
+  module.exports = { adicionar, subtotal, lerItens, salvar, filtrar, produtos };
 }
