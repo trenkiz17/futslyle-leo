@@ -32,23 +32,61 @@ function count() {
 }
 
 function details(p) {
-  const sizes = {Camisas: ['P','M','G','GG'], Chuteiras: [37,38,39,40,41,42,43], Bolas: [5]}[p.tipo];
+  modal.className = '';
+  const sizes = tamanhos(p);
   modal.innerHTML = `<button id="close" aria-label="Fechar">×</button>
     <img class="photo" src="${p.img}" alt="${p.nome}">
     <form><small>${p.marca} / ${p.tipo}</small><h2 id="produto">${p.nome}</h2>
     <strong>${moeda.format(p.preco)}</strong>
     <fieldset><legend>Escolha o tamanho</legend>
-    ${sizes.map(size => `<label><input required type="radio" name="tamanho" value="${size}"><span>${size}</span></label>`).join('')}</fieldset>
-    <button class="cta">Adicionar ao carrinho →</button></form>`;
+    ${sizes.map(size => `<label><input required type="radio" name="tamanho" value="${size}" ${sizes.length === 1 ? "checked" : ""}><span>${size}</span></label>`).join('')}</fieldset>
+    <div class="quantity"><button type="button" id="less" aria-label="Diminuir quantidade">−</button>
+    <output id="units">1</output><button type="button" id="more" aria-label="Aumentar quantidade">+</button><b id="amount"></b></div>
+    <button class="cta">Adicionar ao carrinho →</button>
+    <button class="secondary" type="submit" value="stay">Adicionar e continuar na loja</button></form>`;
   $('#close').onclick = () => modal.close();
+  let quantity = 1;
+  function updateQuantity(delta) {
+    quantity = Math.max(1, Math.min(99, quantity + delta));
+    $('#units').textContent = quantity;
+    $('#less').disabled = quantity === 1;
+    $('#more').disabled = quantity === 99;
+    $('#amount').textContent = moeda.format(subtotal({...p, qtd:quantity}) / 100);
+  }
+  updateQuantity(0);
+  $('#less').onclick = () => updateQuantity(-1);
+  $('#more').onclick = () => updateQuantity(1);
   $('dialog form').onsubmit = event => {
     event.preventDefault();
     const items = lerItens();
-    adicionar(items, {...p, tamanho: event.target.elements.tamanho.value});
-    if (salvar(items)) location.href = 'carrinho.html';
+    adicionar(items, {...p, tamanho: event.target.elements.tamanho.value}, quantity);
+    if (!salvar(items)) return;
+    if (event.submitter?.value !== 'stay') {
+      location.href = 'carrinho.html';
+      return;
+    }
+    modal.close();
+    count();
+    notice(quantity + ' × ' + p.nome + ' no carrinho');
   };
   modal.showModal();
 }
+
+let timer;
+function notice(message) {
+  clearTimeout(timer);
+  const box = $('#notice');
+  box.textContent = message;
+  box.hidden = false;
+  timer = setTimeout(() => { box.hidden = true; }, 2800);
+}
+
+modal.addEventListener('click', event => {
+  if (event.target !== modal) return;
+  const box = modal.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) modal.close();
+});
 
 function favorites() {
   try {
@@ -75,7 +113,8 @@ function catalog() {
       <div class="heading"><h2>${home ? 'Destaques' : savedOnly ? 'Favoritos' : 'Produtos'}</h2>
       <select aria-label="Ordenar por"><option value="">Relevância</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></div>
       <div id="filters">${['','Camisas','Chuteiras','Bolas'].map(t => `<button data-filter="${t}">${t || 'Todos'}</button>`).join('')}</div>
-      <p role="status"></p><div class="grid"></div>
+      <div class="results"><p role="status"></p><button id="reset" class="secondary">Limpar filtros</button></div>
+      <div class="grid"></div>
     </section>${home ? stories : ''}`;
   if (home) $('#feature').onclick = () => details(produtos.find(p => p.tipo === 'Chuteiras'));
   const input = $('input[type=search]');
@@ -88,7 +127,11 @@ function catalog() {
     document.querySelectorAll('[data-filter]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === category)));
     $('[role=status]').textContent = savedOnly && !saved.size ? 'Use o coração nos produtos para salvar seus favoritos neste navegador.' : !result.length ? 'Nenhum produto encontrado. Tente outro termo ou categoria.' :
       input.value ? result.length + ' resultado(s) para “' + input.value + '”' : '';
+    $('#reset').hidden = !(input.value || category || $('select').value);
     $('.grid').replaceChildren();
+    if (savedOnly && !saved.size) {
+      $('.grid').innerHTML = '<a href="produtosteste.html" class="cta">Explorar catálogo →</a>';
+    }
     for (const p of result) {
       const card = document.createElement('button');
       card.className = 'card';
@@ -110,12 +153,23 @@ function catalog() {
           localStorage.setItem('futstyle.favoritos', JSON.stringify([...updated]));
           fav.setAttribute('aria-pressed', String(updated.has(p.nome)));
           if (savedOnly) render();
+          notice(updated.has(p.nome) ? 'Salvo nos favoritos' : 'Removido dos favoritos');
         } catch { alert('Não foi possível salvar os favoritos.'); }
       };
       group.append(card, fav);
       $('.grid').append(group);
     }
   }
+  $('#reset').onclick = () => {
+    input.value = '';
+    category = '';
+    $('select').value = '';
+    if (params.has('q')) {
+      params.delete('q');
+      history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
+    }
+    render();
+  };
   $('#filters').onclick = e => {
     if (e.target.tagName === 'BUTTON') { category = e.target.dataset.filter; render(); }
   };
@@ -160,26 +214,51 @@ function cart() {
     else next[i] = {...items[i], qtd: items[i].qtd + step};
     if (salvar(next)) cart();
   });
-  $('#finish').onclick = () => {
+  $('#finish').onclick = () => review(items);
+}
+
+function review(items) {
+  modal.className = 'review';
+  modal.innerHTML = `<button id="close" aria-label="Fechar">×</button>
+    <h2 id="produto">Confira seu pedido</h2>
+    ${items.map(item => `<p>${item.qtd} × ${esc(item.nome)} · ${esc(item.tamanho || '—')} <b>${moeda.format(subtotal(item)/100)}</b></p>`).join('')}
+    <h3>Total ${total(items)}</h3>
+    <p>Este pedido fica apenas no navegador. Não há cobrança nem envio.</p>
+    <button class="cta" id="confirm">Confirmar simulação</button>
+    <button class="secondary" id="back">Voltar ao carrinho</button>`;
+  $('#close').onclick = $('#back').onclick = () => modal.close();
+  modal.showModal();
+  $('#confirm').onclick = () => {
+    if (JSON.stringify(items) !== JSON.stringify(lerItens())) {
+      modal.close();
+      cart();
+      notice('Carrinho atualizado. Confira os itens novamente.');
+      return;
+    }
     const text = items.map(p => p.qtd + ' × ' + p.nome + ' (' + (p.tamanho || '—') + ')').join(' · ');
-    const order = {text, date: new Date().toLocaleDateString('pt-BR'), total: total(items)};
+    const order = {items, text, date: new Date().toLocaleDateString('pt-BR'), total: total(items)};
     try {
       localStorage.setItem('futstyle.pedidos', JSON.stringify([order,...orders()].slice(0,20)));
       localStorage.removeItem('carrinho');
-      location.href = 'pedidos.html';
+      location.href = 'pedidos.html?concluido=1';
     } catch { alert('Não foi possível registrar a simulação neste navegador.'); }
   };
 }
 
 function profile() {
   panel('Meu perfil', `<p>Use um apelido para personalizar sua experiência neste dispositivo. Sem senha ou conta online.</p>
-    <form id="profile"><label>Apelido <input maxlength="32" required></label><button class="cta">Salvar</button></form><p role="status"></p>`);
+    <form id="profile"><label>Apelido <input maxlength="32" required></label><button class="cta">Salvar</button></form><p role="status"></p>
+    <div class="actions"><a href="pedidos.html">Meus pedidos</a><a href="produtosteste.html?favoritos=1">Favoritos</a>
+    <a href="carrinho.html">Meu carrinho</a></div>`);
   try { $('#profile input').value = localStorage.getItem('futstyle.apelido') || ''; } catch {}
   $('#profile').onsubmit = e => {
     e.preventDefault();
     try {
       const name = $('#profile input').value.trim();
-      if (!name) return;
+      if (!name) {
+        $('[role=status]').textContent = 'Digite um apelido para salvar.';
+        return;
+      }
       localStorage.setItem('futstyle.apelido', name);
       $('[role=status]').textContent = 'Tudo certo, ' + name + '!';
     } catch { $('[role=status]').textContent = 'Armazenamento indisponível.'; }
@@ -190,10 +269,23 @@ function historyPanel() {
   const list = orders();
   let name = '';
   try { name = localStorage.getItem('futstyle.apelido'); } catch {}
-  panel('Meus pedidos', (name ? '<p>Olá, ' + esc(name) + '!</p>' : '') +
-    (list.length ? '<p>Últimas simulações neste dispositivo</p>' + list.map(o =>
-      `<article><b>${esc(o.date)}</b><div>${esc(o.text)}</div><strong>${esc(o.total)}</strong></article>`).join('') :
+  panel('Meus pedidos', (params.has('concluido') && list.length ? '<p class="success" role="status">Simulação concluída. Seu pedido foi salvo neste navegador.</p>' : '') + (name ? '<p>Olá, ' + esc(name) + '!</p>' : '') +
+    (list.length ? '<p>Últimas simulações neste dispositivo</p>' + list.map((o,i) =>
+      `<article><b>${esc(o.date)}</b><div>${esc(o.text)}</div><strong>${esc(o.total)}</strong>
+      ${Array.isArray(o.items) && o.items.length ? `<button class="cta" data-repeat="${i}">Adicionar novamente</button>` : ''}</article>`).join('') :
       '<p>Nenhum pedido simulado neste navegador.</p>') + '<a href="produtosteste.html">Ver produtos →</a>');
+  document.querySelectorAll('[data-repeat]').forEach(button => button.onclick = () => {
+    const items = lerItens();
+    for (const old of list[button.dataset.repeat].items) {
+      const product = produtos.find(p => p.nome === old?.nome);
+      if (!product || !tamanhos(product).map(String).includes(String(old.tamanho))) {
+        notice('Um item mudou. Escolha a nova opção no catálogo.');
+        return;
+      }
+      adicionar(items, {...product, tamanho: old.tamanho}, old.qtd);
+    }
+    if (salvar(items)) location.href = 'carrinho.html';
+  });
 }
 
 function sync() {
@@ -207,4 +299,9 @@ sync();
 if (home || ['busca','produtosteste'].includes(page)) catalog();
 if (page === 'cadrasto') profile();
 if (page === 'quemsomos') panel('Sobre a Fut Style', '<div class="about"><img src="imgi/Lamine-Yamal-adidas.jpg" alt="Atleta na arquibancada"><div><p>Uma loja de futebol criada por Leonardo Barbosa Silva como projeto escolar. A proposta é testar uma compra completa, da escolha da camisa ao histórico de pedidos, usando HTML, CSS e JavaScript.</p><p>Os preços são ilustrativos. Nenhuma compra é real.</p><a href="contato.html">Contato →</a></div></div>');
-if (page === 'contato') panel('Contato', '<p>Quer conversar sobre o projeto ou sugerir uma melhoria?</p><a href="https://github.com/trenkiz17/futslyle-leo">Ver projeto no GitHub ↗</a> · <a href="https://www.linkedin.com/in/leonardo-barbosa-silva-b9122734b/">LinkedIn do autor ↗</a>');
+if (page === 'contato') panel('Contato e ajuda', `
+  <details><summary>Como escolher um tamanho?</summary><p>Abra um produto, escolha o tamanho e ajuste a quantidade com os botões − e +. Chuteiras infantis têm numeração própria.</p></details>
+  <details><summary>Onde ficam meus pedidos?</summary><p>As simulações ficam no navegador em que foram feitas. <a href="pedidos.html">Ver pedidos →</a></p></details>
+  <details><summary>Posso comprar de verdade?</summary><p>Esta loja é uma demonstração. Não há cobrança, pagamento ou entrega.</p></details>
+  <p>Quer sugerir melhorias?</p><div class="actions"><a class="cta" href="https://github.com/trenkiz17/futslyle-leo">Projeto no GitHub ↗</a>
+  <a href="https://www.linkedin.com/in/leonardo-barbosa-silva-b9122734b/">LinkedIn do autor ↗</a></div>`);

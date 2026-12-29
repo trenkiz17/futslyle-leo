@@ -161,3 +161,25 @@ body:is([data-page=pedidos],[data-page=cadrasto],[data-page=contato]) .panel{bor
  .heading{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stories img{transition:none}}
+
+/* Controles e retorno das ações */
+.secondary{font-weight:bold;text-decoration:underline;padding:12px 0;font-size:14px}
+dialog .secondary,dialog .cta{width:100%}
+.quantity,.results{display:flex;align-items:center;gap:14px}
+.quantity{margin:0 0 18px}
+.quantity button{border-radius:50%;background:var(--paper);height:42px;width:42px;font-size:22px}
+.quantity b{margin-left:auto}
+.results{justify-content:space-between;flex-wrap:wrap}
+.results p:empty{margin:0}
+.review[open]{display:block;max-width:550px;padding:36px 26px 20px}
+.review p{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.review b{float:right}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-left:5px solid var(--lime);padding:14px 20px;border-radius:8px;z-index:3;box-shadow:0 6px 28px #0002;max-width:90vw;width:max-content;pointer-events:none}
+.success{background:#edffca;border-radius:8px;padding:14px}
+.panel .actions{flex-wrap:wrap}
+.panel .cta{text-decoration:none}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:bold;cursor:pointer}
+dialog{max-height:90dvh;overflow-y:auto}
+dialog .photo{max-height:55vh}
+@media(max-width:680px){dialog .photo{height:21vh}.review b{float:none;display:block}.panel .actions{gap:12px}.basket .actions{gap:7px}}
