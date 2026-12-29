@@ -1,114 +1,35 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carrinho de Compras</title>
-  <!-- CSS principal do site -->
-  <link rel="stylesheet" href="style.css">
-  <!-- CSS exclusivo do carrinho -->
-  <link rel="stylesheet" href="carrinho.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seu carrinho | Futstyle</title>
+  <script defer src="carrinho.js"></script>
+  <style>
+    body {margin:0; background:#101319; color:white; font:1rem/1.6 system-ui}
+    main {max-width:850px; margin:auto; padding:5vw}
+    nav,li,footer {display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    nav,footer {justify-content:space-between}
+    a {color:#ffca6b}
+    ul {padding:0}
+    li {padding:18px; background:#20252e; margin-bottom:12px; border-radius:12px}
+    img {width:72px; height:72px; object-fit:contain; background:white; border-radius:8px}
+    strong {flex:1; min-width:140px}
+    button {font:inherit; cursor:pointer; padding:9px 15px; border:0; border-radius:8px}
+    button:disabled {opacity:.55; cursor:default}
+    #finalizar {background:#ffca6b; font-weight:bold}
+  </style>
 </head>
 <body>
-  <header>
-    <p id="estilo1">Estilo que entra em campo</p>
-  </header>
-
-  <div id="f1">
-    <img id="imglogo" src="imgi/Logo Minimalista para Escola de Futebol Branco e Laranja Logo.png" alt="Logo">
-    <div id="f2">
-      <a class="ig1" href="index.html">Início</a>
-      <a class="ig1" href="produtosteste.html">Produtos</a>
-      <a class="ig1" href="pedidos.html">Pedidos</a>
-      <a class="ig1" href="quemsomos.html">Quem Somos</a>
-      <a class="ig1" href="contato.html">Contato</a>
-      <a class="ig1" href="cadrasto.html">Cadastro</a>
-      <a class="ig1" href="carrinho.html"><img src="Vector.png" alt="Carrinho"></a>
-    </div>
-  </div>
-
-  <!-- Conteúdo do Carrinho -->
-  <main class="carrinho-container">
-    <h1>Seu Carrinho</h1>
-    <table>
-      <thead>
-        <tr>
-          <th>Produto</th>
-          <th>Imagem</th>
-          <th>Preço</th>
-          <th>Quantidade</th>
-          <th>Subtotal</th>
-          <th>Ações</th>
-        </tr>
-      </thead>
-      <tbody id="lista-carrinho">
-        <!-- Produtos aparecem aqui -->
-      </tbody>
-    </table>
-    <p class="total" id="valor-total">Total: R$ 0,00</p>
-    <button class="finalizar" onclick="finalizarCompra()">Finalizar Compra</button>
+  <main>
+    <nav><a href="index.html">FUTSTYLE</a><a href="produtosteste.html">Continuar comprando</a></nav>
+    <h1>Seu carrinho</h1>
+    <ul id="lista"></ul>
+    <footer>
+      <h2 aria-live="polite">Total <span id="total"></span></h2>
+      <button id="finalizar" disabled>Simular compra</button>
+    </footer>
+    <p id="mensagem" role="status">Loja de demonstração. Nenhuma cobrança será feita.</p>
   </main>
-
-  <footer>
-    <p>&copy; 2025 E-commerce Futebol. Todos os direitos reservados.</p>
-  </footer>
-
-  <script>
-    // Simulação de carrinho
-    const carrinho = [
-      { nome: "Camisa Oficial", preco: 199.90, qtd: 1, img: "imgi/camisa-selecao-brasil-ii-2223-nike-azul-da-sports-oficial-1.webp" },
-      { nome: "Chuteira Nike", preco: 349.90, qtd: 2, img: "imgi/02417551A11.avif" }
-    ];
-
-    function renderizarCarrinho() {
-      const lista = document.getElementById("lista-carrinho");
-      lista.innerHTML = "";
-      let total = 0;
-
-      carrinho.forEach((item, i) => {
-        const subtotal = item.preco * item.qtd;
-        total += subtotal;
-
-        lista.innerHTML += `
-          <tr>
-            <td>${item.nome}</td>
-            <td><img src="${item.img}" alt="${item.nome}" width="80"></td>
-            <td>R$ ${item.preco.toFixed(2)}</td>
-            <td>${item.qtd}</td>
-            <td>R$ ${subtotal.toFixed(2)}</td>
-            <td><button class="remover" onclick="removerItem(${i})">Remover</button></td>
-          </tr>
-        `;
-      });
-
-      document.getElementById("valor-total").innerText = "Total: R$ " + total.toFixed(2);
-    }
-
-    function removerItem(i) {
-      carrinho.splice(i, 1);
-      renderizarCarrinho();
-    }
-
-    function finalizarCompra() {
-      alert("✅ Compra finalizada! Obrigado por comprar conosco.");
-      window.location.href = "index.html"; // redireciona para a página inicial
-    }
-
-       renderizarCarrinho();
-  </script>
-  <button onclick="comprarAgora('Camisa Oficial', 199.90, 'imgi/camisa-selecao-brasil-ii-2223-nike-azul-da-sports-oficial-1.webp')">
-  Comprar Agora
-</button>
-  </script>
-
-  <script>
-    function comprarAgora(nome, preco, img) {
-      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
-      carrinho.push({ nome, preco, qtd: 1, img });
-      localStorage.setItem("carrinho", JSON.stringify(carrinho));
-      window.location.href = "carrinho.html";
-    }
-  </script>
 </body>
 </html>

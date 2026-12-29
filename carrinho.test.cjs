@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const { adicionar, subtotal, lerItens, salvar } = require('./carrinho.js');
+let valor = 'invalido';
+global.localStorage = {getItem: () => valor, setItem: (_, v) => {valor = v;}};
+const itens = lerItens();
+assert.deepEqual(itens, []);
+const camisa = {nome: 'Camisa', tamanho: 'M', preco: 129.9};
+adicionar(itens, camisa);
+adicionar(itens, camisa);
+adicionar(itens, {...camisa, tamanho: 'G'});
+assert.equal(itens.length, 2);
+assert.equal(subtotal(itens[0]), 25980);
+assert.equal(subtotal(itens[1]), 12990);
+salvar(itens);
+assert.deepEqual(lerItens(), itens);
+salvar([]);
+assert.deepEqual(lerItens(), []);
