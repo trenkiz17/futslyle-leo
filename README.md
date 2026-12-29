@@ -6,7 +6,7 @@ Projeto escolar de uma loja de futebol desenvolvido em HTML, CSS e JavaScript pu
 
 ## Experimente
 
-1. Busque **Brasil** e ordene pelo menor preço.
+1. Salve um item com o botão de coração e abra os favoritos no cabeçalho. Busque **Brasil** e ordene pelo menor preço.
 2. Adicione uma camisa M duas vezes e outra G. O carrinho agrupa as peças por produto e tamanho.
 3. Recarregue a página e altere a quantidade. O total é calculado em centavos.
 4. Simule a compra e consulte **Pedidos**. O histórico guarda até 20 simulações neste navegador.
@@ -21,4 +21,4 @@ Na raiz do projeto, execute `python -m http.server 8000 --bind 127.0.0.1` e abra
 | [carrinho.js](carrinho.js) | Catálogo, pesquisa e operações do carrinho |
 | [style.css](style.css) | Layout responsivo e estados dos controles |
 
-Os endereços das páginas originais foram mantidos. O carrinho, o apelido opcional e os pedidos ficam no localStorage. Limpar os dados do site apaga essas informações.
+Os endereços das páginas originais foram mantidos. Os favoritos, o carrinho, o apelido opcional e os pedidos ficam no localStorage. Limpar os dados do site apaga essas informações.
