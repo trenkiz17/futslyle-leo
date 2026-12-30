@@ -183,3 +183,9 @@ summary{font-weight:bold;cursor:pointer}
 dialog{max-height:90dvh;overflow-y:auto}
 dialog .photo{max-height:55vh}
 @media(max-width:680px){dialog .photo{height:21vh}.review b{float:none;display:block}.panel .actions{gap:12px}.basket .actions{gap:7px}}
+
+.refine {display:flex;gap:14px;flex-wrap:wrap;padding:18px;border-radius:14px;background:#f0f4f9;color:#08162a}
+.refine label {display:grid;gap:6px;flex:1 1 140px;font-size:13px;font-weight:700;min-width:0}
+.refine select {width:100%;border-radius:10px;padding:12px;background:white;color:inherit}
+.results {margin-top:14px;flex-wrap:wrap}
+@media(max-width:520px){.refine label:first-child{flex-basis:100%}.refine label{flex-basis:100px}.refine select{padding:10px 4px}}

@@ -113,6 +113,11 @@ function catalog() {
       <div class="heading"><h2>${home ? 'Destaques' : savedOnly ? 'Favoritos' : 'Produtos'}</h2>
       <select aria-label="Ordenar por"><option value="">Relevância</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></div>
       <div id="filters">${['','Camisas','Chuteiras','Bolas'].map(t => `<button data-filter="${t}">${t || 'Todos'}</button>`).join('')}</div>
+      <div class="refine">
+        <label>Marca<select id="brand"><option value="">Todas as marcas</option>${[...new Set(produtos.map(p=>p.marca))].sort().map(b=>'<option>'+esc(b)+'</option>').join('')}</select></label>
+        <label>Tamanho<select id="sizeFilter"><option value="">Todos</option>${[...new Set(produtos.flatMap(tamanhos))].map(s=>'<option>'+s+'</option>').join('')}</select></label>
+        <label>Preço máximo<select id="budget"><option value="">Sem limite</option><option value="150">R$ 150</option><option value="250">R$ 250</option><option value="500">R$ 500</option></select></label>
+      </div>
       <div class="results"><p role="status"></p><button id="reset" class="secondary">Limpar filtros</button></div>
       <div class="grid"></div>
     </section>${home ? stories : ''}`;
@@ -122,12 +127,12 @@ function catalog() {
   let category = '';
   function render() {
     const saved = favorites();
-    const result = filtrar(input.value, category, $('select').value)
+    const result = filtrar(input.value, category, $('select').value, $('#brand').value, $('#sizeFilter').value, $('#budget').value)
       .filter(p => !savedOnly || saved.has(p.nome));
     document.querySelectorAll('[data-filter]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === category)));
-    $('[role=status]').textContent = savedOnly && !saved.size ? 'Use o coração nos produtos para salvar seus favoritos neste navegador.' : !result.length ? 'Nenhum produto encontrado. Tente outro termo ou categoria.' :
-      input.value ? result.length + ' resultado(s) para “' + input.value + '”' : '';
-    $('#reset').hidden = !(input.value || category || $('select').value);
+    $('.results [role=status]').textContent = savedOnly && !saved.size ? 'Use o coração nos produtos para salvar seus favoritos neste navegador.' : !result.length ? 'Nenhum produto encontrado. Tente outro termo ou categoria.' :
+      input.value ? result.length + ' resultado(s) para “' + input.value + '”' : result.length + (result.length===1 ? ' produto' : ' produtos');
+    $('#reset').hidden = !(input.value || category || [...document.querySelectorAll('#catalogo select')].some(s=>s.value));
     $('.grid').replaceChildren();
     if (savedOnly && !saved.size) {
       $('.grid').innerHTML = '<a href="produtosteste.html" class="cta">Explorar catálogo →</a>';
@@ -163,7 +168,7 @@ function catalog() {
   $('#reset').onclick = () => {
     input.value = '';
     category = '';
-    $('select').value = '';
+    document.querySelectorAll('#catalogo select').forEach(s=>s.value='');
     if (params.has('q')) {
       params.delete('q');
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
@@ -173,7 +178,7 @@ function catalog() {
   $('#filters').onclick = e => {
     if (e.target.tagName === 'BUTTON') { category = e.target.dataset.filter; render(); }
   };
-  $('select').onchange = render;
+  document.querySelectorAll('#catalogo select').forEach(s=>s.onchange=render);
   input.oninput = render;
   window.addEventListener('pageshow', render);
   window.addEventListener('storage', render);

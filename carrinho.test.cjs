@@ -36,3 +36,7 @@ for (const p of produtos) {
   adicionar(cesta, p, -2);
   assert.equal(cesta[0].qtd, 5);
 }
+
+assert.equal(filtrar('', 'Bolas', '', '', 'M').length,0);
+assert.equal(filtrar('', 'Chuteiras', '', 'Adidas','29',200).length,1);
+assert.equal(filtrar('', '', '', '', '', '1').length,0);

@@ -67,11 +67,12 @@ function normalizar(texto) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
-function filtrar(termo, tipo, ordem) {
+function filtrar(termo, tipo, ordem, marca, tamanho, limite) {
   const termos = normalizar(termo).split(/\s+/);
   const lista = produtos.filter(p => {
     const descricao = normalizar([p.tipo, p.marca, p.nome, p.nome.startsWith('Paris') ? 'PSG' : ''].join(' '));
-    return (!tipo || p.tipo === tipo) && termos.every(t => descricao.includes(t));
+    return (!marca || p.marca === marca) && (!tamanho || tamanhos(p).map(String).includes(String(tamanho))) &&
+      (!limite || p.preco <= Number(limite)) && (!tipo || p.tipo === tipo) && termos.every(t => descricao.includes(t));
   });
   if (ordem === 'menor') lista.sort((a,b) => a.preco - b.preco);
   if (ordem === 'maior') lista.sort((a,b) => b.preco - a.preco);

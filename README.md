@@ -28,3 +28,7 @@ Os endereços das páginas originais foram mantidos. Os favoritos, o carrinho, o
 20 opções, incluindo kits. O catálogo usa fotos deste projeto e de suas versões anteriores. Os modelos infantis têm numeração própria. A busca aceita nomes, marcas e categorias.
 
 Use **Adicionar e continuar na loja** para montar o carrinho sem sair da vitrine. Abra o carrinho para revisar os itens e confirmar a simulação. Em **Pedidos**, use **Adicionar novamente** para repetir uma seleção. O histórico antigo continua disponível mesmo sem essa opção.
+
+## Busca combinada
+
+Combine categoria, marca, tamanho, preço máximo e busca por texto. Os mesmos filtros funcionam nos favoritos. **Limpar filtros** restaura o catálogo da página atual.
